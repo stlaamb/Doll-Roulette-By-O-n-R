@@ -4110,17 +4110,31 @@ function umore(m){umoreOra=m;const h=document.documentElement,lead=document.getE
  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add('on'));
  n.querySelector('.x').onclick=()=>{n.classList.remove('on');setTimeout(()=>n.remove(),450)};
  n.querySelector('.va')?.addEventListener('click',()=>{
-  const btn=n.querySelector('.va'); if(btn.dataset.busy==='1')return; btn.dataset.busy='1';
-  btn.disabled=true; btn.textContent='Apertura cassa…';
-  /* Non simulare un click sul pulsante dello scontrino: quel pulsante ha
-     altri listener di dialogo e può lasciare la pagina in uno stato bloccato. */
-  setTimeout(()=>{
-   try{
-    n.remove(); const gate=document.getElementById('gate'); if(gate)gate.className='';
-    vai('conto'); prepareReceipt();
-    requestAnimationFrame(()=>document.getElementById('receipt')?.scrollIntoView({behavior:'auto',block:'start'}));
-   }catch(err){console.error('Apertura cassa non riuscita',err);toast('La cassa non si è aperta. Tocchi Conto nella barra in basso.');}
-  },120);
+  const btn=n.querySelector('.va');
+  if(btn.dataset.busy==='1') return;
+  btn.dataset.busy='1';
+  btn.disabled=true;
+  btn.textContent='Apertura cassa…';
+  /* Navigazione leggera: niente scrollIntoView (su Safari iOS può
+     bloccare il compositing quando ci sono pannelli fixed/backdrop-filter). */
+  n.remove();
+  const gate=document.getElementById('gate');
+  if(gate) gate.className='';
+  try {
+   vai('conto');
+   requestAnimationFrame(()=>{
+    try {
+     prepareReceipt();
+     window.scrollTo(0,0);
+    } catch(err) {
+     console.error('Preparazione conto non riuscita',err);
+     toast('Conto aperto, ma lo scontrino non è stato preparato. Tocchi “Prepara lo scontrino”.');
+    }
+   });
+  } catch(err) {
+   console.error('Apertura cassa non riuscita',err);
+   toast('La cassa non si è aperta. Tocchi Conto nella barra in basso.');
+  }
  });
  if(m==='vinto')timer=setTimeout(()=>n.remove(),6000)}
 setInterval(()=>{if(document.getElementById('entry')?.offsetParent&&umoreOra!=='vinto')return;
