@@ -2002,6 +2002,66 @@ html[data-umore="vinto"] #avviso, html[data-umore="vinto"] .result-msg, html[dat
 html[data-umore="vinto"] #avviso small, html[data-umore="vinto"] #avviso b { color:#e8d5a3 !important; }
 html[data-umore="vinto"] :is(#avviso,.result-msg,.saldo-card){--ink:#f8edda;--gold-soft:#e8d5a3}
 </style>
+<style>
+.atl-porta{position:fixed!important;inset:0!important;display:flex!important;align-items:center;justify-content:center;text-align:center;padding:24px;background:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important;transform:none!important;border:0!important;border-radius:0!important;transition:opacity .3s ease,visibility .3s allow-discrete!important}
+#detail,#detail.on{animation:none!important}
+#receipt{scroll-margin-top:90px}
+</style>
+<style>
+#doc canvas#pad{color:var(--ink)!important}
+/* caricamenti e contratto coprono del tutto, anche oltre i bordi di Safari */
+#gate.on,#doc.on{background-color:var(--bg)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;filter:none!important}
+#gate.scan{transform:none!important}
+#gate.on::after,#doc.on::after,.atl-porta::after{content:"";position:fixed;left:0;right:0;top:100%;height:200px;background:var(--bg)}
+.atl-porta{z-index:9800!important;box-shadow:0 0 0 200px var(--bg)!important;overflow:visible}
+body:has(.atl-porta.on,#gate.scan.on) :is(#say,.toast,#avviso,.atl-voce,.bal-pop,.dock,.topbar){visibility:hidden!important;transition:none!important}
+</style>
+<style>
+@keyframes drIn{from{opacity:0}}
+@keyframes drSu{from{opacity:0;transform:translateY(14px)}}
+.atl-schermo:not(#atl){opacity:1;animation:drIn .3s ease backwards;transition:opacity .25s ease!important}
+.atl-schermo:not(#atl)>.atl-foglio{animation:drSu .38s cubic-bezier(.2,.7,.2,1) backwards}
+.atl-schermo.dr-chiude{opacity:0!important;pointer-events:none!important}
+#lobby>*,#receipt>*,#drHouseOverlay:not([hidden]),.saldo-card{animation:drIn .35s ease backwards}
+@media (prefers-reduced-motion:reduce){.atl-schermo,.atl-foglio,#lobby>*,#receipt>*{animation:none!important;transition:none!important}}
+</style>
+<style>
+/* scansione sullo sfondo della stanza aperta con carta: dietro ai contenuti */
+.dr-scan{--c:var(--gold);position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;animation:drScanVia 3.4s ease both}
+.dr-scan.cipria{--c:var(--rosa)}
+.dr-scan::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--c) 22%,transparent) 0 1px,transparent 1px 26px),repeating-linear-gradient(90deg,color-mix(in srgb,var(--c) 12%,transparent) 0 1px,transparent 1px 26px)}
+.dr-scan i{position:absolute;left:0;right:0;top:0;height:34%;border-bottom:2px solid var(--c);background:linear-gradient(transparent,color-mix(in srgb,var(--c) 40%,transparent));transform:translateY(-110%);animation:drScanGiu 1.6s cubic-bezier(.45,0,.55,1) 2 both}
+@keyframes drScanGiu{from{transform:translateY(-60%)}to{transform:translateY(300%)}}
+@keyframes drScanVia{0%{opacity:0}10%,80%{opacity:1}100%{opacity:0}}
+</style>
+<style>
+/* bagliore della carta ad accesso concesso */
+#gate.scan.ok .holo .pass{animation:drGlow 1s ease both!important;border-color:var(--gold-soft)!important}
+#gate.scan.cipria.ok .holo .pass{--g:var(--rosa)}
+@keyframes drGlow{0%{box-shadow:0 0 0 transparent}55%,100%{box-shadow:0 0 24px 4px var(--g,var(--gold)),0 0 70px 18px color-mix(in srgb,var(--g,var(--gold)) 70%,transparent),0 0 140px 50px color-mix(in srgb,var(--g,var(--gold)) 35%,transparent),inset 0 0 30px color-mix(in srgb,var(--g,var(--gold)) 55%,transparent);transform:scale(1.04)}}
+</style>
+<style>.atl-porta>div{animation:drIn .3s .28s ease backwards}</style>
+<style>
+/* dalla scansione si sfuma direttamente nella stanza, senza sipario */
+#gate.scan.on.dr-via{opacity:0!important;pointer-events:none!important;transition:opacity .7s ease!important}
+#detail.on>*{animation:drIn .5s ease backwards}
+</style>
+<script>
+/* cambio di tema o palette: dissolvenza dell'intera pagina */
+window.drDolce=fn=>{const h=document.documentElement;
+ if(!document.startViewTransition||document.hidden||matchMedia('(prefers-reduced-motion:reduce)').matches)return fn();
+ h.classList.add('dr-tema');const t=document.startViewTransition(fn);t.ready.catch(()=>{});t.finished.finally(()=>h.classList.remove('dr-tema'));};
+</script>
+<style>
+/* testo sui pulsanti dorati */
+html:not(.perso) :is(.atl-atm button.on,.zone-card .go,.btn-gold){color:#140900!important;-webkit-text-fill-color:#140900!important;text-shadow:none!important}
+html[data-theme="light"]:not(.perso) :is(.atl-atm button.on,.zone-card .go,.btn-gold){background:linear-gradient(135deg,color-mix(in srgb,var(--oro) 40%,#fff),color-mix(in srgb,var(--oro) 65%,#fff))!important}
+html.dr-tema{view-transition-name:root!important}
+html.dr-tema::view-transition-old(root),html.dr-tema::view-transition-new(root){animation-duration:.9s!important;animation-timing-function:ease-in-out!important}
+/* temi chiari: testi piccoli e oro scuriti */
+html[data-theme="light"]:not(.perso):not(#_){--gold-soft:color-mix(in srgb,var(--oro) 40%,#1f1206)!important;--ink-soft:color-mix(in srgb,var(--ink) 90%,#fff)!important;--ink-dim:color-mix(in srgb,var(--ink) 84%,#fff)!important}
+html[data-theme="light"]:not(.perso) :is(.zone-card .tag,.cost,.sec-label,.atl-atm small,.atl-targa small,.atl-annuncio small,#themeSwitch button,.bill-controls label,.bill-note,small){color:color-mix(in srgb,var(--oro) 30%,#1f1206)!important;-webkit-text-fill-color:currentColor!important;opacity:1!important;text-shadow:none!important}
+</style>
 </head>
 <body>
 <canvas id="glitter"></canvas>
@@ -2434,7 +2494,7 @@ function setTheme(t, choice) {
   if (choice) { try { localStorage.setItem("dr_theme", next); } catch(e) {} }
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const changed = document.documentElement.getAttribute("data-theme") !== next;
-  if (document.startViewTransition && !reduce && changed && themeVTReady) {
+  if (document.startViewTransition && !reduce && changed && themeVTReady && false) {
     const vt = document.startViewTransition(apply);
     vt.finished?.catch(() => {});
     vt.updateCallbackDone?.catch(() => {});
@@ -2506,16 +2566,43 @@ function spinRoulette() {
   const radius = 35; // percentuale del lato: il palco è quadrato e la ruota è centrata
   const wheel = document.getElementById("rouletteCanvas");
   const from = wheelAngle, turn = Math.PI*2*4 + Math.random()*Math.PI*2;
-  const T = 9000, land = .7, D = Math.PI*2*10, start = performance.now();
+  const T = 9000, D = Math.PI*2*10, start = performance.now();
   wheelAngle = from + turn;
+  /* urti diversi a ogni giro: caselle di distanza dal numero estratto, durata, altezza del salto */
+  const rnd = (a,b) => a + Math.random()*(b-a), segno = () => Math.random() < .5 ? -1 : 1;
+  const t1 = rnd(.58,.63);
+  const punti = [rnd(4,7), rnd(.8,2.6), -rnd(.6,2.4), segno()*rnd(.6,1.4)];
+  if (Math.random() < .5) punti.push(segno()*rnd(.3,1));
+  punti.push(0);
+  let t0 = t1;
+  const salti = punti.slice(1).map((a1,i) => {
+    const s = { t0, d: rnd(.05,.065) * Math.pow(.84,i), a0: punti[i]*arc, a1: a1*arc, h: rnd(5,8) * Math.pow(.62,i) };
+    t0 += s.d; return s;
+  });
+  const fine = t0;
+  const v1 = (salti[0].a0 - salti[0].a1) / salti[0].d, c = (D - v1*t1) / (t1*t1);
+  const R0 = 44, R1 = 32, R2 = 29;
   function frame(now) {
-    const t = Math.min(1, (now - start) / T), u = Math.min(1, t / land);
+    const t = Math.min(1, (now - start) / T);
     const w = from + turn * (1 - Math.pow(1 - t, 2));
     wheel.style.transform = `rotate(${w}rad)`;
-    const k = Math.max(0, (u - .72) / .28); // caduta fra i deflettori
-    const hop = Math.abs(Math.sin(k * Math.PI * 4)) * (1 - k);
-    const angle = targetAngle + w + D * Math.pow(1 - u, 2) + Math.sin(k * 19) * .09 * (1 - k);
-    const r = 44 - 15 * k * k + hop * 5;
+    let rel, r;
+    if (t < t1) {                       /* corre sul bordo, rallenta, poi scende */
+      const q = t1 - t, k = Math.max(0, 1 - q/.1);
+      rel = salti[0].a0 + v1*q + c*q*q;
+      r = R0 - (R0-R1) * k*k;
+    } else if (t < fine) {              /* salta fra le caselle */
+      const i = salti.findIndex(s => t < s.t0 + s.d), s = salti[i < 0 ? salti.length-1 : i];
+      const x = Math.min(1, (t - s.t0) / s.d);
+      rel = s.a0 + (s.a1 - s.a0) * x;
+      const base = R1 - (R1-R2) * (t - t1) / (fine - t1);
+      r = base + s.h * 4 * x * (1-x);
+    } else {                            /* si assesta nella casella */
+      const x = Math.min(1, (t - fine) / .09);
+      rel = Math.sin(x * Math.PI * 5) * arc * .22 * (1-x) * (1-x);
+      r = R2;
+    }
+    const angle = targetAngle + w + rel;
     ball.style.left = (50 + Math.cos(angle) * r) + "%";
     ball.style.top = (50 + Math.sin(angle) * r) + "%";
     if (t < 1) requestAnimationFrame(frame);
@@ -2637,8 +2724,7 @@ function scan(id,c,signed) {
     if (k < 1) return requestAnimationFrame(tick);
     held[id] = signed ? "full" : "poor"; g.classList.add("ok");
     emit("contratti",{ tipo:"scansione carta", carta:c.name, firmato:signed, servizio:signed?"pieno":"ridotto", costo:fee(id), chips, usdSaldo:usdBalance });
-    setTimeout(()=>{ g.classList.add("open"); openZone(id); if (!signed) talk(["Nīer","Senza firma. Ti spetta quello che avanza, e lo metto comunque in conto."]); },700);
-    setTimeout(()=>g.className="",1700);
+    setTimeout(()=>{ openZone(id); g.classList.add("dr-via"); setTimeout(()=>{if(g.classList.contains("dr-via"))g.className=""},750); if (!signed) talk(["Nīer","Senza firma. Ti spetta quello che avanza, e lo metto comunque in conto."]); },800);
   })(t0);
 }
 let banned = false;
@@ -3577,7 +3663,7 @@ document.querySelectorAll(".pick button").forEach(b => b.onclick = () => {
 });
 const smooth = fn => document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches ? document.startViewTransition(fn) : fn();
 const openRaw = openZone, closeRaw = closeZone;
-openZone = id => smooth(() => openRaw(id));
+openZone = id => openRaw(id);
 closeZone = () => smooth(closeRaw);
 document.getElementById("logoHome").onclick = e => { e.preventDefault(); closeZone(); };
 document.querySelectorAll(".dock [data-go]").forEach(b => b.onclick = () => {
@@ -3650,7 +3736,7 @@ function sheet({title,intro,art,check,btn,done,field,refuse,pad}) {
   const ok = () => q("#sgo").disabled = !(q("#sk").checked && q("#sn").value.trim() && inked);
   if (pad) {
     const cv = q("#pad"), c = cv.getContext("2d");
-    const ink = () => { c.lineWidth = 3; c.lineCap = "round"; c.strokeStyle = c.fillStyle = "#2a1018"; };
+    const ink = () => { c.lineWidth = 3; c.lineCap = "round"; c.strokeStyle = c.fillStyle = getComputedStyle(cv).color; };
     const at = e => { const r = cv.getBoundingClientRect(); return [(e.clientX-r.left)*600/r.width, (e.clientY-r.top)*160/r.height]; };
     const clear = () => { c.clearRect(0,0,600,160); inked = false; ok(); };
     cv.onpointerdown = e => { down = true; ink(); cv.setPointerCapture(e.pointerId); c.beginPath(); c.moveTo(...at(e)); };
@@ -3949,20 +4035,31 @@ async function inviaFile(R){const w=A.webhook,files=(R.voci||[]).filter(([k,v])=
 Object.assign(window,{chi,accedi,avvisa});
 /* ---- passaggi fluidi ---- */
 const fermo=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let tPassa=[];
 function passaggio(occhiello,titolo,nota,fai){
- /* Non blocca l’apertura: overlay leggero in parallelo */
- if(typeof fai==='function') fai();
- if(fermo())return;
+ /* prima cala il sipario, poi cambia la pagina dietro, poi si rialza */
+ if(fermo()){if(fai)fai();return}
+ tPassa.forEach(clearTimeout);
  document.querySelector('.atl-porta')?.remove();
  const v=el(`<div class="atl-porta atl-no"><div><small>${E(occhiello)}</small><h2>${E(titolo)}</h2><i></i><p>${E(nota)}</p></div></div>`);
  document.body.appendChild(v);
- requestAnimationFrame(()=>v.classList.add('on'));
- setTimeout(()=>{v.classList.remove('on');v.classList.add('via')},520);
- setTimeout(()=>v.remove(),780);
+ void v.offsetWidth;v.classList.add('on');
+ tPassa=[setTimeout(()=>{
+  try{if(fai)fai()}finally{
+   tPassa=[setTimeout(()=>{v.classList.remove('on');v.classList.add('via')},450),setTimeout(()=>v.remove(),900)];
+  }
+ },460)];
+}
+function scanStanza(id){
+ document.querySelector('.dr-scan')?.remove();
+ if(fermo())return;
+ const x=el(`<div class="dr-scan atl-no ${id==='vip'?'nera':'cipria'}" aria-hidden="true"><i></i></div>`);
+ document.body.appendChild(x);setTimeout(()=>x.remove(),4600);
 }
 const entra=openZone;
 openZone=id=>{const z=S.zone.find(q=>q.id===id);if(!z)return entra(id);const carta=CARDS[id]&&held[id];
- passaggio(carta?CARDS[id].name+' accettata':'Si entra',z.nome,carta?money(fee(id))+' annotati sul conto':+z.costo?money(z.costo)+' di accesso':'Ingresso libero',()=>{conZone(entra,t=>t.map(veste))(id);window.scrollTo(0,0);})};
+ if(carta){document.querySelector('.atl-porta')?.remove();conZone(entra,t=>t.map(veste))(id);window.scrollTo(0,0);scanStanza(id);return}
+ passaggio(carta?CARDS[id].name+' accettata':'Si entra',z.nome,carta?money(fee(id))+' annotati sul conto':+z.costo?money(z.costo)+' di accesso':'Ingresso libero',()=>{conZone(entra,t=>t.map(veste))(id);window.scrollTo(0,0);if(carta)scanStanza(id);})};
 document.addEventListener('click',()=>{const n=session.drinks.length;setTimeout(()=>{if(session.drinks.length<=n)return;const d=session.drinks[session.drinks.length-1];
  document.querySelector('.atl-voce')?.remove();const t=el(`<div class="atl-voce atl-no"><small>Aggiunto allo scontrino</small><b>${E(d.name)}</b><span>${money(d.price)}</span><i></i></div>`);document.body.appendChild(t);requestAnimationFrame(()=>t.classList.add('on'));setTimeout(()=>{t.classList.remove('on');setTimeout(()=>t.remove(),450)},2600);
  0},60)},true);
@@ -4098,7 +4195,8 @@ const UM={debito:{titolo:'Si rechi alla cassa',testo:'Risulta un saldo aperto a 
 A.umori=A.umori||structuredClone(UM);
 const um=el('<style></style>');document.head.appendChild(um);
 let umoreOra='',vinte=session.wins,perse=session.losses,pagato=0,tono0,timer;
-function umore(m){umoreOra=m;const h=document.documentElement,lead=document.getElementById('heroLead');document.querySelectorAll('#avviso').forEach(a=>{a.classList.remove('on');setTimeout(()=>a.remove(),450)});clearTimeout(timer);
+function umore(m){umoreOra=m;window.drDolce(()=>applicaUmore(m))}
+function applicaUmore(m){umoreOra=m;const h=document.documentElement,lead=document.getElementById('heroLead');document.querySelectorAll('#avviso').forEach(a=>{a.classList.remove('on');setTimeout(()=>a.remove(),450)});clearTimeout(timer);
  if(tono0===undefined)tono0=lead.textContent;
  if(!m){delete h.dataset.umore;um.textContent='';lead.textContent=tono0;return}
  const u=A.umori[m];h.dataset.umore=m;lead.textContent=u.tono;
@@ -4109,8 +4207,12 @@ function umore(m){umoreOra=m;const h=document.documentElement,lead=document.getE
  const n=el(`<aside id="avviso" class="atl-vetro" role="status"><button type="button" class="x" aria-label="Chiudi">×</button><small>${m==='debito'?'Avviso della cassa':'Dal tavolo'}</small><b>${E(u.titolo)}</b><p>${E(u.testo)}</p>${m==='debito'?'<button type="button" class="btn btn-gold va">Vado alla cassa</button>':''}</aside>`);
  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add('on'));
  n.querySelector('.x').onclick=()=>{n.classList.remove('on');setTimeout(()=>n.remove(),450)};
- n.querySelector('.va')?.addEventListener('click',()=>{n.querySelector('b').textContent='Si sta recando alla cassa…';n.querySelector('p').textContent='Stiamo preparando il suo scontrino.';n.querySelector('.va').remove();
-  setTimeout(()=>{n.remove();vai('conto');document.getElementById('closeTabBtn').click();setTimeout(()=>document.getElementById('receipt').scrollIntoView({behavior:'smooth'}),500)},1400)});
+ n.querySelector('.va')?.addEventListener('click',()=>{n.remove();
+  passaggio('Si sta recando alla cassa','Il suo conto','Stiamo preparando il suo scontrino.',()=>{
+   document.getElementById('gate').className='';document.getElementById('doc').className='';
+   document.querySelector('.dock [data-pg=conto]').click();
+   document.getElementById('closeTabBtn').click();
+   document.getElementById('receipt').scrollIntoView({block:'start'});})});
  if(m==='vinto')timer=setTimeout(()=>n.remove(),6000)}
 setInterval(()=>{if(document.getElementById('entry')?.offsetParent&&umoreOra!=='vinto')return;
  const w=session.wins,l=session.losses,debito=l-w>pagato;
@@ -4461,7 +4563,7 @@ function tavoloRoulette(d){
 .voce .btn{flex-shrink:0;min-height:44px}
 </style>
 <style>
-.ball{width:9px!important;height:9px!important}#gate{z-index:160!important}
+.ball{width:9px!important;height:9px!important}#gate{z-index:160!important}#doc{z-index:170!important}
 #lobby .red-room :is(div:not(.red-room-status),p){justify-content:center;text-align:center;margin-inline:auto}
 #lobby .red-room .azzardo>div{display:flex;flex-wrap:wrap;gap:10px}
 #banco,#salette{text-align:center}#salette .sx-g{display:grid;grid-template-columns:1fr;gap:14px}
@@ -4932,7 +5034,7 @@ setInterval(()=>{applyZoneHours();},30000);
     room.classList.add('closing');clearTimeout(timer);
     timer=setTimeout(()=>{room.classList.remove('closing');room.style.display='';},240);
    }else if(room.classList.contains('on')){era=true;clearTimeout(timer);if(room.classList.contains('closing'))room.classList.remove('closing');room.style.display='block';
-    clearTimeout(room._settleT);room._settleT=setTimeout(()=>room.classList.add('settled'),300);
+    clearTimeout(room._settleT);if(!room.classList.contains('settled'))room._settleT=setTimeout(()=>room.classList.add('settled'),300);
    }
   }).observe(room,{attributes:true,attributeFilter:['class']});
   window.__drExitMotion=true;
@@ -4940,8 +5042,8 @@ setInterval(()=>{applyZoneHours();},30000);
 
  (()=>{const d=document.getElementById('detail');if(!d||window.__drDetailSettle)return;window.__drDetailSettle=true;
   new MutationObserver(()=>{
-   if(d.classList.contains('on')){clearTimeout(d._settleT);d._settleT=setTimeout(()=>d.classList.add('settled'),300)}
-   else d.classList.remove('settled');
+   if(d.classList.contains('on')){clearTimeout(d._settleT);if(!d.classList.contains('settled'))d._settleT=setTimeout(()=>d.classList.add('settled'),300)}
+   else{clearTimeout(d._settleT);if(d.classList.contains('settled'))d.classList.remove('settled')}
   }).observe(d,{attributes:true,attributeFilter:['class']});
  })();
  // Probabilità e payout configurabili per ogni zona/postazione.
@@ -5071,5 +5173,18 @@ setInterval(()=>{applyZoneHours();},30000);
 })();
 </script>
 
+<script>
+/* chiusura sfumata per candidatura e accesso */
+new MutationObserver(m=>m.forEach(x=>x.addedNodes.forEach(n=>{
+ if(n.nodeType!==1||!n.classList.contains('atl-schermo')||n.id==='atl')return;
+ const via=n.remove.bind(n);
+ n.remove=()=>{n.classList.add('dr-chiude');setTimeout(via,260)};
+}))).observe(document.body,{childList:true});
+</script>
+<script>
+{const base=setTheme;setTheme=(t,c)=>document.documentElement.getAttribute('data-theme')===(t==='light'?'light':'dark')?base(t,c):window.drDolce(()=>base(t,c));
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-atm]');if(!b||b.dataset.ok)return;e.preventDefault();e.stopImmediatePropagation();
+ const k=b.dataset.atm;window.drDolce(()=>{const n=document.querySelector(`[data-atm="${k}"]`);n.dataset.ok=1;n.click();delete n.dataset.ok})},true);}
+</script>
 </body>
 </html>
