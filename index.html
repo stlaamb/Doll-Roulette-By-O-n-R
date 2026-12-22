@@ -4109,8 +4109,19 @@ function umore(m){umoreOra=m;const h=document.documentElement,lead=document.getE
  const n=el(`<aside id="avviso" class="atl-vetro" role="status"><button type="button" class="x" aria-label="Chiudi">×</button><small>${m==='debito'?'Avviso della cassa':'Dal tavolo'}</small><b>${E(u.titolo)}</b><p>${E(u.testo)}</p>${m==='debito'?'<button type="button" class="btn btn-gold va">Vado alla cassa</button>':''}</aside>`);
  document.body.appendChild(n);requestAnimationFrame(()=>n.classList.add('on'));
  n.querySelector('.x').onclick=()=>{n.classList.remove('on');setTimeout(()=>n.remove(),450)};
- n.querySelector('.va')?.addEventListener('click',()=>{n.querySelector('b').textContent='Si sta recando alla cassa…';n.querySelector('p').textContent='Stiamo preparando il suo scontrino.';n.querySelector('.va').remove();
-  setTimeout(()=>{n.remove();vai('conto');document.getElementById('closeTabBtn').click();setTimeout(()=>document.getElementById('receipt').scrollIntoView({behavior:'smooth'}),500)},1400)});
+ n.querySelector('.va')?.addEventListener('click',()=>{
+  const btn=n.querySelector('.va'); if(btn.dataset.busy==='1')return; btn.dataset.busy='1';
+  btn.disabled=true; btn.textContent='Apertura cassa…';
+  /* Non simulare un click sul pulsante dello scontrino: quel pulsante ha
+     altri listener di dialogo e può lasciare la pagina in uno stato bloccato. */
+  setTimeout(()=>{
+   try{
+    n.remove(); const gate=document.getElementById('gate'); if(gate)gate.className='';
+    vai('conto'); prepareReceipt();
+    requestAnimationFrame(()=>document.getElementById('receipt')?.scrollIntoView({behavior:'auto',block:'start'}));
+   }catch(err){console.error('Apertura cassa non riuscita',err);toast('La cassa non si è aperta. Tocchi Conto nella barra in basso.');}
+  },120);
+ });
  if(m==='vinto')timer=setTimeout(()=>n.remove(),6000)}
 setInterval(()=>{if(document.getElementById('entry')?.offsetParent&&umoreOra!=='vinto')return;
  const w=session.wins,l=session.losses,debito=l-w>pagato;
@@ -4724,16 +4735,25 @@ function chiedi(){if(!debito())return;if(spinning||q('#gate')?.classList.contain
  const g=modal('<h2>Il conto piange</h2><p>Può andarsene adesso, oppure lasciare qualcosa al banco.</p><button type="button" class="btn btn-gold" id="resto">Resto, vado al banco</button> <button type="button" class="btn btn-ghost" id="via">Lascio il locale</button>');
  const close=()=>{g.className='';setTimeout(()=>{window.__drBancoPrompt=false},800)};
  g.querySelector('#resto').onclick=()=>{
+  const scelta=g.querySelector('#resto'); if(scelta.dataset.busy==='1')return;
+  scelta.dataset.busy='1'; scelta.disabled=true; scelta.textContent='Apertura del banco…';
   close();
-  /* Apri prima la sezione Banco, poi entra nella stanza. Il solo click sulla dock
-     non basta quando la vista precedente sta ancora chiudendo un overlay. */
-  const tab=q('.dock [data-pg="banco"]');
-  if(tab) tab.click();
-  requestAnimationFrame(()=>{
-    const door=q('#banco [data-a="entra:banco"]')||q('[data-a="entra:banco"]');
-    if(door&&!door.disabled){door.click();return;}
-    aperta='banco';document.documentElement.style.overflow='hidden';q('#stanza').scrollTop=0;sale();
-  });
+  /* Il Banco dei pegni è una vista interna alla lobby, non una voce della dock.
+     Impostiamo quindi la vista corretta e apriamo direttamente la stanza. */
+  requestAnimationFrame(()=>setTimeout(()=>{
+   try{
+    const gate=q('#gate'); if(gate)gate.className='';
+    lobby.dataset.vista='banco';
+    dock.querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.pg==='banco'));
+    aperta='banco'; tr=null; document.documentElement.style.overflow='hidden';
+    const stanza=q('#stanza'); if(stanza)stanza.scrollTop=0;
+    sale();
+    window.__drBancoPrompt=false;
+   }catch(err){
+    console.error('Apertura banco non riuscita',err); window.__drBancoPrompt=false;
+    toast('Il banco non si è aperto. Riprovi dalla Pianta del locale.');
+   }
+  },80));
  };
  g.querySelector('#via').onclick=()=>location.reload();
  g.addEventListener('click',e=>{if(e.target===g)close()},{once:true});
