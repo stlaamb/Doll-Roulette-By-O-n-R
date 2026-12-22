@@ -4723,7 +4723,19 @@ function chiedi(){if(!debito())return;if(spinning||q('#gate')?.classList.contain
  if(window.__drBancoPrompt)return;window.__drBancoPrompt=true;
  const g=modal('<h2>Il conto piange</h2><p>Può andarsene adesso, oppure lasciare qualcosa al banco.</p><button type="button" class="btn btn-gold" id="resto">Resto, vado al banco</button> <button type="button" class="btn btn-ghost" id="via">Lascio il locale</button>');
  const close=()=>{g.className='';setTimeout(()=>{window.__drBancoPrompt=false},800)};
- g.querySelector('#resto').onclick=()=>{close();const b=q('.dock [data-pg="banco"]')||q('[data-a="entra:banco"]');b?.click?.();};
+ g.querySelector('#resto').onclick=()=>{
+  close();
+  /* Attende la chiusura del dialogo prima di cambiare vista: su Safari iOS
+     il click sintetico nello stesso frame può essere intercettato dal layer. */
+  requestAnimationFrame(()=>setTimeout(()=>{
+    const tab=q('.dock [data-pg="banco"]');
+    if(tab){tab.click();return}
+    const porta=q('[data-a="entra:banco"]');
+    if(porta){porta.click();return}
+    if(typeof draw==='function'){draw();return}
+    toast('Banco non disponibile: aggiorna la pagina.');
+  },80));
+};
  g.querySelector('#via').onclick=()=>location.reload();
  g.addEventListener('click',e=>{if(e.target===g)close()},{once:true});
 }
@@ -5031,6 +5043,26 @@ setInterval(()=>{applyZoneHours();},30000);
   inset:auto!important;
   align-self:start!important;
   transform:none!important;
+}
+
+
+/* Stabilità e fluidità: dispositivi touch, Safari iOS e viewport ridotte */
+@media (hover:none), (max-width:760px) {
+  .glass, .atl-vetro, #drHouseOverlay, .atl-porta {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  .glass { box-shadow: 0 8px 24px rgba(0,0,0,.12); }
+  .zone-card, .porta, .btn, .dock button { touch-action: manipulation; }
+  .zone-card, #detail, #stanza, .atl-porta { animation-duration: .16s !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
 }
 </style>
 <script id="dr-favorite-tip-webhook">
