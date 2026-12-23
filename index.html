@@ -2571,7 +2571,7 @@ function applyColors() {
   if (c["oro-soft"]) r.setProperty("--oro-soft", c["oro-soft"]);
   if (typeof drawRoulette === "function" && document.getElementById("rouletteCanvas")) drawRoulette();
 }
-function savedTheme() { try { return localStorage.getItem("dr_theme"); } catch(e) { return null; } }
+function savedTheme() { try { return sessionStorage.getItem("dr_theme"); } catch(e) { return null; } }
 let themeVTReady = false;
 function setTheme(t, choice) {
   const next = t === "light" ? "light" : "dark";
@@ -2580,7 +2580,7 @@ function setTheme(t, choice) {
     document.querySelectorAll("#themeSwitch button").forEach(b =>
       b.classList.toggle("active", b.dataset.t === next));
   };
-  if (choice) { try { localStorage.setItem("dr_theme", next); } catch(e) {} }
+  if (choice) { try { sessionStorage.setItem("dr_theme", next); } catch(e) {} }
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const changed = document.documentElement.getAttribute("data-theme") !== next;
   if (document.startViewTransition && !reduce && changed && themeVTReady && false) {
@@ -4185,14 +4185,14 @@ addEventListener('hashchange',viaAdmin);setTimeout(viaAdmin,0);
 /* admin solo via /#admin — niente scorciatoia a 5 clic sul logo */
 apply=modulo;
 /* ---- tema: segue il dispositivo finché il visitatore non sceglie ---- */
-const scuroMq=matchMedia('(prefers-color-scheme:dark)'),scelta=()=>{try{return localStorage.getItem('dr_theme')}catch(e){return null}};
+const scuroMq=matchMedia('(prefers-color-scheme:dark)'),scelta=()=>{try{return sessionStorage.getItem('dr_theme')}catch(e){return null}};
 savedTheme=()=>scelta()||(S.temaDefault==='roulette'&&window.__rouletteTheme?window.__rouletteTheme:(scuroMq.matches?'dark':'light'));
 const auto=el('<button type="button" class="atl-no">Auto</button>'),sw=document.getElementById('themeSwitch');sw.appendChild(auto);
 const segui=()=>{setTheme(savedTheme());auto.classList.toggle('active',!scelta());if(!scelta())sw.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('active'))};
-auto.onclick=e=>{e.stopPropagation();try{localStorage.removeItem('dr_theme')}catch(x){}segui()};
+auto.onclick=e=>{e.stopPropagation();try{sessionStorage.removeItem('dr_theme')}catch(x){}segui()};
 sw.addEventListener('click',()=>setTimeout(()=>auto.classList.toggle('active',!scelta())));
 const tinta=setTheme;setTheme=(t,c)=>{tinta(t,c);auto.classList.toggle('active',!scelta());if(!scelta())sw.querySelectorAll('[data-t]').forEach(b=>b.classList.remove('active'))};
-scuroMq.addEventListener('change',segui);segui();setTimeout(()=>{themeVTReady=true},120);
+scuroMq.addEventListener('change',()=>{try{sessionStorage.removeItem('dr_theme')}catch(e){}segui()});document.addEventListener('visibilitychange',()=>{if(!document.hidden)segui()});segui();setTimeout(()=>{themeVTReady=true},120);
 /* ---- fasce orarie (orario reale del dispositivo) ---- */
 const FASCE={on:'si',lista:[
  {id:'mattina',nome:'Mattina',da:6,titolo:'Buongiorno dal Doll Roulette',testo:'Al bar si servono le colazioni. Le altre sale riposano.'},
