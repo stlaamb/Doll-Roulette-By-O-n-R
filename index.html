@@ -2175,6 +2175,7 @@ html.dr-solo .dr-modulo-solo{background:var(--bg)!important}
 .dr-gform .atl-x{position:absolute;top:12px;right:12px}
 </style>
 <style>.dr-modulo-solo .atl-x{display:none!important}</style>
+<style>.dr-link :is(textarea,input){display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:12px;font-size:16px;word-break:break-all;-webkit-user-select:text;user-select:text;background:var(--bg-2);color:var(--ink);border:1px solid var(--gold);border-radius:12px}</style>
 </head>
 <body>
 <canvas id="glitter"></canvas>
@@ -3985,11 +3986,20 @@ document.body.appendChild(barra);
 const solo=()=>{document.documentElement.classList.add('dr-solo');document.getElementById('drChiuso')?.remove();if(!document.querySelector('.dr-modulo-solo')){modulo();const m=[...document.querySelectorAll('.atl-schermo')].pop();m.classList.add('dr-modulo-solo');(m.querySelector('.atl-x')||{}).hidden=true}};
 const codice=()=>S.reclutamento||'casa';
 function rotta(){const m=location.hash.match(/^#candidatura-([a-z0-9]+)$/i);
- if(m){if(m[1]!==codice()){toast('Questo link non è più valido.');return}try{sessionStorage.setItem('dr_solo',m[1])}catch(e){}history.replaceState(null,'',location.pathname+location.search)}
+ if(m){if(m[1]!==codice()){toast('Questo link non è più valido.');return}try{sessionStorage.setItem('dr_solo',m[1])}catch(e){}}
  if(sessionStorage.getItem('dr_solo')===codice())solo()}
 setTimeout(rotta,0);addEventListener('hashchange',rotta);
-async function copiaLink(){if(!chi())return;const l=location.href.split('#')[0]+'#candidatura-'+codice();
- try{await navigator.clipboard.writeText(l);toast(location.protocol==='file:'?'Copiato, ma apri il sito online per avere un link valido.':'Link candidatura copiato.')}catch(e){prompt('Copia il link',l)}}
+function copiaLink(){if(!chi())return;document.querySelector('.dr-link')?.remove();
+ const online=/^https?:$/.test(location.protocol),base=()=>(online?location.href:S.indirizzo||'').split('#')[0];
+ const o=el(`<div class="atl-schermo dr-link atl-no"><div class="atl-foglio"><button type="button" class="atl-x" aria-label="Chiudi">×</button><h2>Link candidatura</h2>
+ ${online?'':`<p>Hai aperto il file dal telefono: incolla qui l’indirizzo online del sito.</p><input type="url" data-i placeholder="https://…" value="${E(S.indirizzo||'')}">`}
+ <textarea readonly rows="4" data-l></textarea><button type="button" class="btn btn-gold" data-c>Copia il link</button></div></div>`);
+ document.body.appendChild(o);const t=o.querySelector('[data-l]'),agg=()=>{t.value=base()?base()+'#candidatura-'+codice():''};agg();
+ o.querySelector('[data-i]')?.addEventListener('input',e=>{const v=e.target.value.trim();S.indirizzo=/^https:\/\/\S+\.\S+/.test(v)?v:'';save();agg()});
+ o.querySelector('.atl-x').onclick=()=>o.remove();
+ o.querySelector('[data-c]').onclick=async e=>{if(!t.value){toast('Manca l’indirizzo del sito.');return}
+  let ok=false;try{await navigator.clipboard.writeText(t.value);ok=true}catch(x){t.focus();t.setSelectionRange(0,t.value.length);try{ok=document.execCommand('copy')}catch(y){}}
+  e.target.textContent=ok?'Copiato ✓':'Tieni premuto sul link e scegli Copia'}}
 /* conto di fine serata: la serata cambia ogni 24 ore, alle 6 */
 const giornata=()=>new Date(Date.now()-216e5).toLocaleDateString('sv');
 const registro=()=>{try{return JSON.parse(localStorage.getItem('dr_serate'))||{}}catch(e){return{}}};
@@ -4021,7 +4031,7 @@ async function contoSerata(g=giornata()){if(!chi())return;await leggiArchivio();
 function inModifica(v){modifica=v;document.documentElement.classList.toggle('dr-modifica',v);barra.firstElementChild.textContent=v?'✓ Fine · naviga':'✎ Modifica';
  if(!v)document.querySelector('.atl-ed')?.remove();else toast('Tocca una scritta per cambiarla. Per spostarti, premi «Fine · naviga».')}
 barra.onclick=e=>{const k=e.target.dataset.b;if(k==='mod')inModifica(!modifica);if(k==='pan'){inModifica(false);atelier()}
- if(k==='conto')contoSerata();
+ if(k==='conto')contoSerata();if(k==='link')copiaLink();
  if(k==='nuovo'&&chi()&&confirm('I vecchi link delle candidature smetteranno di funzionare dopo aver pubblicato il sito. Continuare?')){S.reclutamento=Math.random().toString(36).slice(2,8);save();toast('Codice nuovo. Scarica e pubblica il sito, poi copia il link.')}};
 setInterval(()=>{const si=!!chi();if(barra.hidden===si){barra.hidden=!si;if(!si)inModifica(false)}},600);
 /* ---- allegati ---- */
