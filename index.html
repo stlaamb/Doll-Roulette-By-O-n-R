@@ -2238,6 +2238,17 @@ html[data-theme="light"] #drChiuso .vetrofania{background:rgb(255 255 255/calc(v
 #drChiuso .appeso{top:max(122px,19vh)}
 #drChiuso .vetrofania{top:calc(max(58px,env(safe-area-inset-top)) + 96px)}
 </style>
+<style>
+/* compagnia: aria tra i riquadri e tra titolo e testo */
+.atl-host .atl-testa+*{margin-top:18px!important}
+.atl-host .atl-testa h2,.atl-host .atl-testa h3{margin-bottom:12px!important}
+</style>
+<style>
+.plan .rm path{fill:color-mix(in srgb,var(--gold) 12%,transparent);stroke:color-mix(in srgb,var(--gold) 75%,transparent);stroke-width:1}
+.plan .rm.riservata path{fill:color-mix(in srgb,var(--rosa) 20%,transparent)}
+.plan .rm.bancone{border:0;background:none}
+.plan .ingresso{text-anchor:middle;dominant-baseline:middle}
+</style>
 </head>
 <body>
 <canvas id="glitter"></canvas>
@@ -2825,7 +2836,9 @@ function spinRoulette() {
 function finishSpin() {
   const luck = (S.numeriFortuna||"").split(",").map(s=>parseInt(s.trim(),10)).filter(n=>!isNaN(n));
   const lucky = luck.includes(spinResult);
-  chips = (S.chipsInizio||0) + (lucky ? (S.chipsBonus||0) : 0);
+  const torna = !!window.giaEntrato;
+  if (!torna) chips = chipsNuove() + (lucky ? (S.chipsBonus||0) : 0);
+  window.giaEntrato = true;
   let theme = S.temaDefault === "light" ? "light" : "dark";
   if (S.temaDefault === "roulette") theme = spinResult === 0 ? "dark" : (spinResult % 2 === 0 ? "light" : "dark");
   window.__rouletteTheme = theme;
@@ -2846,15 +2859,15 @@ function finishSpin() {
   let phraseIndex = Math.floor(Math.random() * phrases.length);
   if (phrases.length > 1 && phraseIndex === window._lastRoulettePhrase) phraseIndex = (phraseIndex + 1) % phrases.length;
   window._lastRoulettePhrase = phraseIndex;
-  msg.textContent = `NUMERO USCITO: ${spinResult} · ` + phrases[phraseIndex];
+  msg.textContent = `NUMERO USCITO: ${spinResult}`;
   const col = spinResult === 0 ? "oro" : ROSSI.has(spinResult) ? "rosa" : "bianco";
-  const vinto = col === pick;
+  const vinto = !torna && col === pick;
   const bonus = vinto ? (pick === "oro" ? Math.round(chips * (S.oroPayout ?? 3)) : Math.round(chips / 2)) : 0;
   if (vinto) { chips += bonus; glitterBurst(true); }
   const esito = vinto
     ? (pick === "oro" ? `${nomeColore("oro")[0].toUpperCase()+nomeColore("oro").slice(1)} indovinato · +${bonus} chips (×${(S.oroPayout ?? 3)+1})` : `Colore indovinato · +${bonus} chips`)
     : `Puntata su ${nomeColore(pick)} · colore mancato`;
-  msg.innerHTML = `<b>${spinResult} · ${nomeColore(col)}</b><span>${esito}<br>Entri con <strong>${chips} chips</strong>.</span>`;
+  msg.innerHTML = `<b>${spinResult} · ${nomeColore(col)}</b><span>${torna ? "Bentornato. Il suo conto è rimasto aperto" : esito}<br>Entri con <strong>${chips} chips</strong>.</span>`;
   updateBalance();
   renderUsdMeter(0);
   msg.classList.add("show");
@@ -3085,6 +3098,7 @@ function planShape(o) {
     return `<path d="${d}"/><circle class="tavolo" cx="${cx}" cy="${y+34}" r="8"/><text class="rm-title" x="${cx}" y="${y+h-16}">${esc(label)}</text>`;
   }
   if (forma === "bar") {
+    const h = Math.min(o.h, 540 - y);
     const r = Math.min(36, w/2, h/3);
     const d = `M${x},${y} H${x+w} V${y+h-r} A${r},${r} 0 0 1 ${x+w-r},${y+h} H${x+r} A${r},${r} 0 0 1 ${x},${y+h-r} Z`;
     return `<path d="${d}"/><text class="rm-title" x="${cx}" y="${y+h-22}">${esc(label)}</text>`;
@@ -3105,7 +3119,7 @@ function planElement(e) {
   if (tipo === "corridoio") return `<rect class="corr" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="corr-label" x="${x+w/2}" y="${y+h/2}">${esc(testo)}</text>`;
   if (tipo === "servizio") return `<g><rect class="corr" x="${x}" y="${y}" width="${w}" height="${h}"/>${[0,1,2,3].map(i=>`<line x1="${x+5+i*7}" y1="${y+4}" x2="${x+5+i*7}" y2="${y+h-4}" stroke="var(--gold)" stroke-width=".9"/>`).join("")}<text class="corr-label" x="${x+w/2}" y="${y+h+10}">${esc(testo)}</text></g>`;
   if (tipo === "nord") return `<g><text class="nord" x="${x}" y="${y}">${esc(testo)} ↑</text></g>`;
-  if (tipo === "ingresso") return `<text class="ingresso" x="${x}" y="${y}">${esc(testo)}</text>`;
+  if (tipo === "ingresso") return `<text class="ingresso" x="${x}" y="${y+9}">${esc(testo)}</text>`;
   if (tipo === "etichetta") return `<text class="corr-label" x="${x}" y="${y}">${esc(testo)}</text>`;
   if (tipo === "tavolo") return `<circle class="tavolo" cx="${x}" cy="${y}" r="${w||7}"/>`;
   return `<rect class="corr" x="${x}" y="${y}" width="${w}" height="${h}"/><text class="corr-label" x="${x+w/2}" y="${y+h/2}">${esc(testo)}</text>`;
@@ -3168,9 +3182,9 @@ function openZone(id) {
             <div class="slot-reels" aria-label="Rulli 777">
               ${[0,1,2].map(i=>`<div class="slot-reel"><div class="strip">${["7","★","♦","7"].map(s=>`<span data-s="${s}">${s}</span>`).join("")}</div></div>`).join("")}
             </div>
-            <div class="slot-msg" id="slotMsg">Inserisci le chips e tira la leva.</div>
+            <div class="slot-msg" id="slotMsg">Scelga la puntata in USD e tiri la leva.</div>
             <div class="slot-controls">
-              <label>Puntata · chips <input type="number" id="slotBet" min="10" max="500" step="10" value="20"></label>
+              <label>Puntata · USD <input type="number" id="slotBet" min="10" max="500" step="10" value="20"></label>
               <div class="bet-chips">${[20,50,100].map(v=>`<button type="button" data-sbet="${v}">${v}</button>`).join("")}</div>
               <button class="btn btn-gold" type="button" id="slotSpin">Gira 777</button>
             </div>
@@ -3179,7 +3193,7 @@ function openZone(id) {
               <label>Converti chips → USD <input type="number" id="slotConv" min="1" step="10" value="50"></label>
               <button class="btn btn-ghost" type="button" id="slotConvert">Converti</button>
             </div>
-            <p class="slot-rate">Ogni girata scala le chips e aggiorna il conto USD in alto. Il conto sale con i premi e le conversioni, scende con le puntate e gli acquisti. Gioco di ruolo: nessun denaro reale.</p>
+            <p class="slot-rate">La slot gioca soltanto in USD: puntate e premi aggiornano il conto in alto, le chips restano invariate. Gioco di ruolo: nessun denaro reale.</p>
           </div>
         ` : isTable ? `
           <div class="game-caption" id="gameCaption">${gameId === "blackjack" ? "Blackjack · raggiungi 21 senza sballare" : gameId === "poker" ? "Poker · mano di cinque carte contro il banco" : gameId === "baccarat" ? "Baccarat · scegli Giocante, Banco o Pareggio" : "Roulette · scegli una puntata sul tavolo"}</div>
@@ -3354,18 +3368,16 @@ function bindSlot(root, z) {
   spinBtn.onclick = () => {
     if (busy) return;
     const bet = Math.floor(Number(inp.value) || 0);
-    if (!Number.isFinite(bet) || bet < 10 || bet > 500) return toast("La puntata deve essere tra 10 e 500 chips.");
-    if (bet > chips) return toast(S.msgSenzaChips || "Chips insufficienti.");
+    if (!Number.isFinite(bet) || bet < 10 || bet > 500) return toast("La puntata deve essere tra 10 e 500 USD.");
+    if (bet > usdBalance) return toast("Saldo USD non sufficiente.");
     busy = true;
     spinBtn.disabled = true;
-    const stakeUsd = Math.round(bet * rate() * 100) / 100;
-    // La puntata viene sottratta una sola volta da entrambi i saldi.
-    chips -= bet;
+    const stakeUsd = bet;
+    // La slot gioca soltanto in USD: le chips non vengono toccate.
     adjustUsd(-stakeUsd);
     session.slot.girate = (session.slot.girate || 0) + 1;
     updateBalance();
-    animateBalance(-bet, false);
-    emit("gioco", {tipo:"slot 777", zona:z.nome, puntataChips:bet, puntataUsd:stakeUsd, chips, usdSaldo:usdBalance});
+    emit("gioco", {tipo:"slot 777", zona:z.nome, puntataUsd:stakeUsd, usdSaldo:usdBalance});
 
     const win = Math.random() < winRate;
     let final;
@@ -3384,29 +3396,26 @@ function bindSlot(root, z) {
     animateReels(final);
 
     window.setTimeout(() => { /* wait for reels */
-      const prizeChips = mult ? Math.round(bet * mult) : 0;
-      const prizeUsd = Math.round(prizeChips * rate() * 100) / 100;
-      if (prizeChips > 0) {
-        chips += prizeChips;
+      const prizeUsd = mult ? Math.round(bet * mult * 100) / 100 : 0;
+      if (prizeUsd > 0) {
         adjustUsd(prizeUsd);
-        session.slot.vinto = (session.slot.vinto || 0) + prizeChips;
+        session.slot.vinto = (session.slot.vinto || 0) + prizeUsd;
         updateBalance();
-        animateBalance(prizeChips, true);
         glitterBurst(mult === payout777);
         setMessage(final.every(x=>x==="7")
-          ? `777! Jackpot · +${prizeChips} chips · +${money(prizeUsd)}`
-          : `Due simboli uguali · +${prizeChips} chips · +${money(prizeUsd)}`, "win");
+          ? `777! Jackpot · +${money(prizeUsd)}`
+          : `Due simboli uguali · +${money(prizeUsd)}`, "win");
       } else {
         session.slot.perso = (session.slot.perso || 0) + bet;
         updateBalance();
-        setMessage(`Nessuna vincita · −${bet} chips · −${money(stakeUsd)}`, "lose");
+        setMessage(`Nessuna vincita · −${money(stakeUsd)}`, "lose");
       }
-      emit(prizeChips ? "vittorie" : "sconfitte", {
-        tipo:"slot 777", zona:z.nome, rulli:final, puntataChips:bet,
-        puntataUsd:stakeUsd, premioChips:prizeChips, premioUsd:prizeUsd,
-        moltiplicatore:mult, chips, usdSaldo:usdBalance
+      emit(prizeUsd ? "vittorie" : "sconfitte", {
+        tipo:"slot 777", zona:z.nome, rulli:final,
+        puntataUsd:stakeUsd, premioUsd:prizeUsd,
+        moltiplicatore:mult, usdSaldo:usdBalance
       });
-      beep(prizeChips ? 880 : 140, prizeChips ? .2 : .3);
+      beep(prizeUsd ? 880 : 140, prizeUsd ? .2 : .3);
       busy = false;
       spinBtn.disabled = false;
     }, 2050);
@@ -3889,7 +3898,7 @@ const CLAUSE = {
 };
 let lines = [], typing;
 const sayBox = document.getElementById("say");
-function talk(...l) { lines = l; nextLine(); }
+function talk(...l) { if (S.fumetti !== "si") { sayBox.hidden = true; return; } lines = l; nextLine(); }
 function nextLine() {
   clearInterval(typing);
   clearTimeout(nextLine.t);
@@ -4478,7 +4487,7 @@ function scriviHost(t){const d=t.dataset;
 const soglia=document.querySelector('#entry .entry-inner'),mat=el('<div id="mattino"></div>');soglia.prepend(mat);
 function mattino(){const L=ordinate(),f=adesso();
  mat.innerHTML=`<p class="night-line">${E(f.nome)}</p><h1>${E(f.titolo)}</h1><p>${E(f.testo)}</p><div class="atl-vetro orologio"><h3>Le aperture della Casa</h3>${L.map((x,i)=>`<section><b>${E(x.da)}:00 – ${E(L[(i+1)%L.length].da)}:00 · ${E(x.nome)}</b><span>${S.zone.filter(z=>z.attiva!==false&&aperte(z).includes(x.id)).map(z=>E(veste(z).nome===z.nome||x.id!==f.id?z.nome:veste(z).nome)).join(' · ')}${x.id==='sera'?' · Salotto Rosso':''}</span></section>`).join('')}</div><button type="button" class="btn btn-gold">Entra per la colazione</button>`;
- mat.querySelector('button').onclick=()=>{chips=+S.chipsInizio||1000;updateBalance();document.getElementById('enterBtn').click()}}
+ mat.querySelector('button').onclick=()=>{if(!window.giaEntrato){chips=chipsNuove();window.giaEntrato=true}updateBalance();document.getElementById('enterBtn').click()}}
 const oraBase=orari;orari=function(){oraBase();mattino();document.documentElement.style.setProperty('--apre-sera','"Chiuso. Apre alle '+(+(A.fasce.lista.find(f=>f.id==='sera')||{da:19}).da)+':00."')};
 /* ---- debito e vittoria: cambiano colori e tono ---- */
 const UM={debito:{titolo:'Si rechi alla cassa',testo:'Risulta un saldo aperto a suo nome. La Contabile la attende.',tono:'La serata è cambiata. Parli piano: la Casa sta rifacendo i conti.',c1:'#0b0a12',c2:'#1d1a2b',c3:'#c9b8dc'},
@@ -5561,8 +5570,8 @@ function notaMeteo(o,c,m,v){const n=document.createElement('button');n.type='but
  n.onclick=e=>{e.stopPropagation();n.classList.toggle('aperta')};o.append(n)}
 async function monta(o){
  const v=S.vetrina||{},m=v.meteo==='no'?null:await leggi(v);if(!o.isConnected)return;
- const h=+new Intl.DateTimeFormat('en-US',{timeZone:'America/New_York',hour:'numeric',hourCycle:'h23'}).format(new Date());
- const notte=v.notte==='si'||(v.notte!=='no'&&(m&&m.g!==undefined?!m.g:h>=19||h<6));
+ const h=+new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Rome',hour:'numeric',hourCycle:'h23'}).format(new Date());
+ const notte=v.notte==='si'||(v.notte!=='no'&&(h>=19||h<6));
  o.querySelectorAll('.notturno,canvas.meteo,.meteo-nota').forEach(e=>e.remove());o.classList.remove('notte','coperto');
  if(notte){o.classList.add('notte');o.querySelector('.insegna').insertAdjacentHTML('beforebegin','<div class="notturno"><i></i></div>')}
  if(v.tuoni==='si'&&!o.dataset.audio&&(o.dataset.audio=1))o.addEventListener('pointerdown',()=>{audio=audio||new(window.AudioContext||window.webkitAudioContext)();audio.resume()});
@@ -5631,6 +5640,105 @@ new MutationObserver(guarda).observe(document.body,{childList:true});guarda();
 (()=>{let t;const rifai=()=>{clearTimeout(t);t=setTimeout(drawRoulette,120)};
 new MutationObserver(rifai).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','style','class']});
 new MutationObserver(rifai).observe(document.head,{childList:true,subtree:true,characterData:true});rifai()})();
+</script>
+<style>
+#lobby:is([data-vista="home"],[data-vista="pianta"],[data-vista="conto"])>#cassa{display:flex}
+#lobby.fermo,#lobby.fermo>*{animation:none!important}
+#cassa{margin:0 0 14px;padding:12px 14px 12px 20px;justify-content:space-between;align-items:center;gap:12px;text-align:left}
+#cassa .btn{margin:0;width:auto;padding:10px 22px}
+#cassa h3{margin:0;font:italic 500 21px var(--font-display);color:var(--ink)}
+#cassa small{font-size:10px;letter-spacing:.1em;color:var(--gold-soft)}
+#detail .cassa-sala{text-align:center;color:var(--ink)}
+.cassa-sala .saldi{display:flex;gap:10px;margin:6px 0 16px}
+.cassa-sala .saldi span{flex:1;font-size:11px;letter-spacing:.1em;padding:12px 4px;border-radius:18px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
+.cassa-sala .saldi b{display:block;font:500 24px var(--font-display);color:var(--accent);font-variant-numeric:tabular-nums}
+.cassa-sala .due{display:flex;gap:8px}.cassa-sala .due .btn,.cassa-sala .bet-chips button{flex:1}
+.cassa-sala input[type=range]{width:100%;accent-color:var(--gold);margin:20px 0 8px}
+.cassa-sala output{display:block;font:500 32px var(--font-display)}
+.cassa-sala .bet-chips{display:flex;gap:8px;margin:12px 0}
+.cassa-sala .bet-chips button{background:transparent!important;color:var(--ink)!important;border:1px solid color-mix(in srgb,var(--gold) 55%,transparent)!important;padding:10px 4px}
+.cassa-sala .conferma{width:100%;transition:opacity .25s}.cassa-sala .conferma:disabled{opacity:.45}
+.cassa-sala ul{list-style:none;padding:0;margin:10px 0 0;font-size:12.5px;color:var(--ink-soft)}
+</style>
+<script>
+/* saldo di benvenuto, cassa di cambio */
+(()=>{
+const imp=()=>S.economia=Object.assign({on:'si',min:1000,max:2500,cmin:500,cmax:1500,cambio:'si'},S.economia?.max===6500&&S.economia?.min===1200?{...S.economia,min:1000,max:2500}:S.economia);
+window.chipsNuove=()=>{const e=imp(),a=Math.min(+e.cmin,+e.cmax),b=Math.max(+e.cmin,+e.cmax);return a+crypto.getRandomValues(new Uint32Array(1))[0]%(b-a+1)};
+/* azzeramento generale deciso dalla Direzione: arriva con la pubblicazione */
+try{if(+S.azzera>(+localStorage.getItem('dr_azzerato')||0)){localStorage.removeItem('dr_portafoglio');localStorage.removeItem('dr_usd_ospite');localStorage.removeItem('dr_conto');localStorage.setItem('dr_azzerato',S.azzera)}}catch(x){}
+/* saldo: estratto una volta per ogni ospite (dispositivo) */
+function benvenuto(){const e=imp();if(e.on!=='si'||usdBalance)return;
+  let n;try{n=+localStorage.getItem('dr_usd_ospite')}catch(x){}
+  if(!n||n<Math.min(e.min,e.max)||n>Math.max(e.min,e.max)){const r=crypto.getRandomValues(new Uint32Array(1))[0],a=Math.min(+e.min,+e.max),b=Math.max(+e.min,+e.max);n=a+r%(b-a+1);try{localStorage.setItem('dr_usd_ospite',n)}catch(x){}}
+  usdBalance=n;renderUsdMeter(0)}
+/* cassa: una sala come le altre, sopra la mappa */
+const ricevute=[];let dove=0;
+function cassa(){const map=document.getElementById('lobbyMap');document.getElementById('cassa')?.remove();if(!map||imp().cambio!=='si')return;
+  const c=document.createElement('section');c.id='cassa';c.className='glass';
+  c.innerHTML=`<div><small>CAMBIO VALUTA</small><h3>La Cassa</h3></div><button type="button" class="btn btn-gold">Entra</button>`;
+  c.querySelector('button').onclick=entra;
+  const t=map.previousElementSibling;(t?.classList.contains('sec-label')?t:map).before(c)}
+function entra(){const d=document.getElementById('detail'),l=document.getElementById('lobby');dove=scrollY;l.style.display='none';l.classList.remove('fermo');d.classList.add('on');
+  d.innerHTML=`<button class="back" type="button" id="backBtn">← Zone</button>
+  <div class="detail-hero"><div class="tag">Cambio valuta</div><h2>La Cassa</h2><p class="lead">Converta il saldo in chips da gioco, o riscatti le chips in USD. 1 chip = ${money(rate())}.</p></div>
+  <div class="play-grid"><div class="table-stage glass cassa-sala">
+  <div class="dealer"><div class="dealer-avatar">N</div><div class="dealer-name">Nīer</div><p class="dealer-line">“Conti pure con calma. Io l’ho già fatto.”</p></div>
+  <div class="saldi"><span>CONTO USD<b data-u></b></span><span>CHIPS<b data-c></b></span></div>
+  <div class="due"><button type="button" class="btn btn-gold" data-v="1" aria-pressed="true">Acquista</button><button type="button" class="btn btn-ghost" data-v="-1" aria-pressed="false">Riscatta</button></div>
+  <input type="range" min="0" step="1" aria-label="Numero di chips"><output></output><p data-tot></p>
+  <div class="bet-chips">${[.25,.5,1].map(q=>`<button type="button" class="btn btn-ghost" data-q="${q}">${q===1?'Tutto':q*100+'%'}</button>`).join('')}</div>
+  <button type="button" class="btn btn-gold conferma">Conferma operazione</button><p role="status"></p><ul></ul></div></div>`;
+  let v=1,n=0;const q=x=>d.querySelector(x),range=q('input[type=range]');
+  const massimo=()=>Math.max(0,v>0?Math.floor(usdBalance/rate()):chips-1);
+  const visto={u:usdBalance,c:chips};
+  function scorri(){const da={...visto},t0=performance.now();(function passo(t){const k=Math.min(1,Math.max(0,(t-t0)/500)),e=1-(1-k)**3,el=q('[data-u]');if(!el)return;
+    visto.u=da.u+(usdBalance-da.u)*e;visto.c=da.c+(chips-da.c)*e;el.textContent=money(visto.u);q('[data-c]').textContent=Math.round(visto.c);if(k<1)requestAnimationFrame(passo)})(t0)}
+  function mostra(nuovo){const m=massimo();n=Math.max(0,Math.min(m,Math.round(nuovo)));range.max=m;range.value=n;
+    q('output').textContent=n+' chips';q('[data-tot]').textContent=(v>0?'Addebito: ':'Accredito: ')+money(Math.round(n*rate()*100)/100);
+    q('.conferma').disabled=!n;q('.cassa-sala ul').innerHTML=ricevute.slice(-4).reverse().map(r=>`<li>${r}</li>`).join('')}
+  range.oninput=()=>mostra(+range.value);
+  q('.cassa-sala').onclick=ev=>{const b=ev.target.closest('button');if(!b)return;
+    if(b.dataset.v){v=+b.dataset.v;d.querySelectorAll('[data-v]').forEach(x=>{x.setAttribute('aria-pressed',x===b);x.className='btn '+(x===b?'btn-gold':'btn-ghost')});q('[role=status]').textContent='';return mostra(Math.min(100,massimo()))}
+    if(b.dataset.q)return mostra(massimo()*b.dataset.q);
+    if(b.classList.contains('conferma')&&n&&n<=massimo()){const usd=Math.round(n*rate()*100)/100;chips+=v*n;adjustUsd(-v*usd);updateBalance();
+      ricevute.push(v>0?`Acquistate ${n} chips · −${money(usd)}`:`Riscattate ${n} chips · +${money(usd)}`);
+      emit('conversioni',{tipo:v>0?'USD → chips':'chips → USD',chips,usdDelta:-v*usd,usdSaldo:usdBalance});
+      q('[role=status]').textContent='Operazione registrata.';scorri();mostra(0)}};
+  q('#backBtn').onclick=e=>{const esci=()=>{document.getElementById('lobby').classList.add('fermo');closeRaw()};
+    if(!e.isTrusted)return esci(); /* cambio scheda dal menu in basso */
+    smooth(()=>{esci();scrollTo({top:dove,behavior:'instant'})})};
+  q('[data-u]').textContent=money(usdBalance);q('[data-c]').textContent=chips;mostra(Math.min(100,massimo()));scrollTo(0,0)}
+/* comandi in Admin */
+function admin(){const g=document.querySelector('#admin [data-sec="gen"]');if(!g||document.getElementById('aExtra'))return;const e=imp();
+  const sn=(id,v)=>`<select id="${id}"><option value="si"${v==='si'?' selected':''}>Sì</option><option value="no"${v==='no'?' selected':''}>No</option></select>`,campo=(t,h)=>`<div class="field"><label>${t}</label>${h}</div>`;
+  g.insertAdjacentHTML('beforeend',`<div id="aExtra">${campo('Saldo di benvenuto',sn('xOn',e.on))}${campo('Saldo minimo · USD',`<input id="xMin" type="number" min="0" value="${e.min}">`)}${campo('Saldo massimo · USD',`<input id="xMax" type="number" min="0" value="${e.max}">`)}${campo('Chips iniziali · minimo',`<input id="xCMin" type="number" min="0" value="${e.cmin}">`)}${campo('Chips iniziali · massimo',`<input id="xCMax" type="number" min="0" value="${e.cmax}">`)}${campo('Battute di Nikolai e Nīer',sn('xVoci',S.fumetti==='si'?'si':'no'))}${campo('Cassa di cambio',sn('xCassa',e.cambio))}${campo('Valore di 1 chip · USD',`<input id="xRate" type="number" min="0.01" step="0.01" value="${rate()}">`)}</div>`);
+  const q=id=>document.getElementById(id);
+  q('aExtra').onchange=()=>{Object.assign(S.economia,{on:q('xOn').value,min:Math.max(0,+q('xMin').value||0),max:Math.max(0,+q('xMax').value||0),cambio:q('xCassa').value,cmin:Math.max(0,+q('xCMin').value||0),cmax:Math.max(0,+q('xCMax').value||0)});S.usdPerChip=Math.max(.01,+q('xRate').value||1);S.fumetti=q('xVoci').value;
+    save();cassa()}}
+benvenuto();cassa();admin();
+})();
+</script>
+<script>
+/* memoria del conto: USD, chips e consumazioni restano sul dispositivo */
+(()=>{const K='dr_portafoglio';let ultimo='',fermo=false,c=null;
+try{c=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(c){usdBalance=+c.u||0;if(c.e){chips=+c.c||0;window.giaEntrato=true}
+  if(c.s)session=Object.assign(session,c.s);Object.assign(held,c.h||{});Object.assign(penalties,c.p||{});updateBalance();renderUsdMeter(0)}
+function scrivi(){if(fermo)return;const t=JSON.stringify({u:usdBalance,c:chips,e:!!window.giaEntrato,s:session,h:held,p:penalties});
+  if(t!==ultimo)try{localStorage.setItem(K,t);ultimo=t}catch(e){}}
+scrivi();setInterval(scrivi,500);addEventListener('pagehide',scrivi);addEventListener('visibilitychange',scrivi);
+const box=document.getElementById('aExtra');
+if(box){const b=document.createElement('button');b.type='button';b.className='btn btn-ghost';b.textContent='Azzera il conto di questo dispositivo';
+  b.onclick=ev=>{ev.stopPropagation();fermo=true;try{localStorage.removeItem(K);localStorage.removeItem('dr_usd_ospite')}catch(e){}location.reload()};box.after(b);
+  document.getElementById('aChips')?.closest('.field')?.setAttribute('hidden','');
+  const t=document.createElement('button');t.type='button';t.className='btn btn-ghost';t.textContent='Azzera i conti di tutti';
+  const nota=document.createElement('p');nota.setAttribute('role','status');let sicuro=false;
+  t.onclick=ev=>{ev.stopPropagation();if(!sicuro){sicuro=true;t.textContent='Tocchi di nuovo per confermare';setTimeout(()=>{sicuro=false;t.textContent='Azzera i conti di tutti'},5000);return}
+    S.azzera=Date.now();save();sicuro=false;t.textContent='Azzera i conti di tutti';
+    nota.textContent='Azzeramento pronto. Ora pubblichi il sito dalla Direzione: ogni ospite ripartirà alla prossima apertura.'};
+  b.after(t,nota)}
+})();
 </script>
 </body>
 </html>
