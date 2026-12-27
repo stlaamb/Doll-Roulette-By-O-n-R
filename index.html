@@ -4243,7 +4243,7 @@ function atelier(){if(!box){box=el('<div id="atl" class="atl-schermo"></div>');d
  ${D('a','Annuncio in home',`<label>Visibile<select data-p="annuncio.mostra">${['si','no'].map(v=>`<option ${A.annuncio.mostra===v?'selected':''}>${v}</option>`).join('')}</select></label>`+inp('Occhiello','annuncio.occhiello')+inp('Titolo','annuncio.titolo')+area('Testo','annuncio.testo')+inp('Pulsante','annuncio.bottone'))}
  ${D('m','Modulo di candidatura',inp('Titolo','form.titolo')+area('Introduzione','form.intro')+inp('Testo del pulsante','form.invia')+inp('Messaggio finale','form.grazie')+inp('Indirizzo che riceve le risposte (es. Formspree)','form.endpoint','url')+F.sezioni.map((s,i)=>{const b='form.sezioni.'+i;return D('s'+i,E(s.titolo||'Sezione'),inp('Titolo sezione',b+'.titolo')+area('Descrizione',b+'.testo')+s.allegati.map((a,j)=>`<div>❧ ${E(a.nome)} <button data-a="via" data-p="${b}.allegati.${j}">Togli</button></div>`).join('')+`<label>Allega PDF, testo o immagine<input type="file" accept=".pdf,.txt,.doc,.docx,image/*" data-all="${b}.allegati"></label>`+s.domande.map((d,j)=>{const q=b+'.domande.'+j;return `<div class="atl-d">${inp('Domanda',q+'.t')}<label>Tipo<select data-p="${q}.tipo">${Object.entries(TIPI).map(([k,v])=>`<option value="${k}" ${d.tipo===k?'selected':''}>${v}</option>`).join('')}</select></label>${area('Opzioni (una per riga)',q+'.opz')}<label class="atl-o"><input type="checkbox" data-obbl="${q}.obbl" ${d.obbl?'checked':''}> Obbligatoria</label>${mini('',q)}</div>`}).join('')+`<button data-a="domanda" data-p="${b}">+ Domanda</button>`+mini('',b))}).join('')+'<button data-a="sezione">+ Sezione</button>')}
  ${D('c','Temi e sfondi',`<label>Tema attivo<select data-scegli="1"><option value="-1">Originale</option>${A.temi.map((t,i)=>`<option value="${i}" ${A.tema===i?'selected':''}>${E(t.nome)}</option>`).join('')}</select></label><button data-a="tema">+ Crea tema</button><label>I visitatori possono scegliere l’atmosfera<select data-p="sceltaTemi">${['si','no'].map(v=>`<option ${A.sceltaTemi===v?'selected':''}>${v}</option>`).join('')}</select></label>`+A.temi.map((t,i)=>D('c'+i,E(t.nome),inp('Nome','temi.'+i+'.nome')+['scuro','chiaro'].map(m=>{const b=`temi.${i}.${m}`;return `<h4>Versione ${m}a</h4>`+[['sfondo','Sfondo'],['sfondo2','Sfumatura'],['testo','Testo'],['accento','Accento'],['oro','Dettagli']].map(([k,l])=>inp(l,b+'.'+k,'color')).join('')+`<label>Immagine di sfondo<input type="file" accept="image/*" data-bg="${b}.immagine"></label>`+(t[m].immagine?`<button data-a="nobg" data-p="${b}.immagine">Togli immagine</button>`:'')}).join('')+`<button data-a="via" data-p="temi.${i}">Elimina tema</button>`)).join(''))}
- ${D('r','Candidature ricevute','<label>Importa i file ricevuti<input type="file" accept=".json" multiple data-imp="1"></label>'+leggi(KR,[]).map(r=>`<div class="atl-d"><small>${E(r.quando)}</small>${r.voci.map(([k,v])=>`<p><b>${E(k)}</b><br>${v&&v.data?allegato(v):E(v)}</p>`).join('')}</div>`).join(''))}
+ ${D('r','Candidature ricevute','<p>Solo per la Direzione, salvate su questo dispositivo.</p><button type="button" class="btn btn-gold" onclick="archivioCandidature()">Apri l’archivio</button>')}
  ${pannelloOrari(D)}${pannelloHost(D)}${pannelloUmori(D)}${pannelloRossa(D)}
  ${D('v','Liquid glass',[['sfoc','Sfocatura',0,40],['satur','Saturazione',100,250],['opac','Corpo del vetro',0,40],['raggio','Angoli',0,40],['bordo','Bordo oro',0,100]].map(([k,n,a,b])=>`<label>${n}<input type="range" min="${a}" max="${b}" data-p="vetro.${k}" value="${+A.vetro[k]}"></label>`).join('')+inp('Tinta','vetro.tinta','color'))}
  ${D('p','Pubblica','<p>Scarica il sito con tutte le modifiche e caricalo al posto di quello online.</p><button data-a="pubblica">Scarica il sito aggiornato</button><label>Se il download non parte, scegli qui il file attuale<input type="file" accept=".html" data-guscio="1"></label>')}</div>`;
@@ -5749,6 +5749,97 @@ if(box){const b=document.createElement('button');b.type='button';b.className='bt
     S.azzera=Date.now();save();sicuro=false;t.textContent='Azzera i conti di tutti';
     nota.textContent='Azzeramento pronto. Ora pubblichi il sito dalla Direzione: ogni ospite ripartirà alla prossima apertura.'};
   b.after(t,nota)}
+})();
+</script>
+<style>
+#arc{position:fixed;inset:0;z-index:2147483000;overflow:auto;padding:calc(14px + env(safe-area-inset-top)) 12px 24px;background:linear-gradient(160deg,#2a0f19,#0e0609);color:#fbeef2;font-family:var(--font-body,system-ui)}
+#arc>*{max-width:520px;margin:0 auto 10px}#arc button,#arc .imp{font:inherit;font-size:13px;color:inherit;background:#ffffff1a;border:1px solid #fff4;border-radius:999px;padding:8px 14px;cursor:pointer}
+#arc .top{display:flex;gap:8px;align-items:center;justify-content:space-between}#arc h2{margin:0;font:italic 500 26px var(--font-display,serif)}
+#arc .shelf{display:grid;grid-template-columns:1fr 1fr;gap:26px 18px;padding-top:12px}
+#arc .dossier{position:relative;aspect-ratio:3/4;padding:0;border:0;border-radius:0;background:none}
+#arc .dossier::before{content:"";position:absolute;inset:-7px 9px -6px 14px;background:#fbf8f6;transform:rotate(1.4deg);box-shadow:0 4px 10px #0006}
+#arc .cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;text-align:left;padding:46px 12px 10px 26px;border-radius:3px 9px 9px 3px;color:#3a2a30;box-shadow:0 12px 24px #0008,inset 0 0 0 1px #fff9;background:linear-gradient(115deg,#fff0 30%,#fff8 44%,#fff0 56%),repeating-linear-gradient(90deg,#0000 0 4px,#0001 4px 5px,#fff8 5px 6px) left/19px 100% no-repeat,linear-gradient(#f4d3dce8,#e3b4c2e8);transform-origin:left;transition:transform .35s}
+#arc .dossier:active .cover{transform:perspective(900px) rotateY(-18deg)}
+#arc .cover b{font:600 17px/1.15 var(--font-display,serif);letter-spacing:.04em;text-transform:uppercase;overflow-wrap:anywhere}#arc .cover small{font-size:8px;letter-spacing:.14em;text-transform:uppercase}
+#arc .cover .targa{margin-top:12px;width:100%;background:#fdfbf9;padding:6px;box-shadow:0 1px 3px #0004;transform:rotate(-2deg);font:italic 12px/1.5 var(--font-display,serif)}
+#arc .cover .piede{margin-top:auto}
+#arc .clip{position:absolute;left:30px;top:-12px;width:17px;height:52px;fill:none;stroke:#b9b9c0;stroke-width:2;filter:drop-shadow(1px 2px 1px #0007)}
+#arc .morsa{position:absolute;right:-7px;top:70%;width:52px;height:30px;filter:drop-shadow(1px 3px 2px #0008)}
+#arc .busta{position:relative;padding:10px 8px 16px 14px;border-radius:5px 12px 12px 5px;background:#ffffff2e;border:1px solid #fff8;box-shadow:0 18px 40px #000a;transform-origin:left center}
+#arc .busta::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(108deg,#fff0 8%,#ffffff8c 15%,#ffffff1f 21%,#fff0 33%,#fff0 55%,#ffffff57 62%,#fff0 68%,#fff0 84%,#ffffff6b 91%,#fff0 97%),linear-gradient(90deg,#fff9 0 2px,#fff2 2px 9px,#0002 9px 10px,#fff0 10px);mix-blend-mode:screen;box-shadow:inset 0 0 0 1px #fffa,inset 0 0 14px #ffffffb0}
+#arc .paper{border-radius:3px!important;position:relative;padding:24px 18px 70px;background:#fffdfa;color:#24141a;overflow-wrap:anywhere;min-height:66vh}
+#arc .testa{display:flex;gap:12px;align-items:center;border-bottom:2px solid #24141a;padding-bottom:12px}#arc .testa>div:last-child{min-width:0}
+#arc .foto{flex:none;width:78px;height:98px;object-fit:cover;background:#f1dde2;display:grid;place-items:center;font:italic 30px var(--font-display,serif);color:#8a3a50}
+#arc .testa b{display:block;font:600 25px/1.1 var(--font-display,serif)}#arc .paper small{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:#7a4a56}
+#arc .paper h3{margin:18px 0 8px;font:600 12px var(--font-body,sans-serif);letter-spacing:.22em;text-transform:uppercase;color:#8a1238;border-bottom:1px solid #8a123855;padding-bottom:4px}
+#arc .dati{display:grid;grid-template-columns:1fr 1fr;gap:10px 12px}#arc .campo p{margin:2px 0 0;white-space:pre-wrap;font:16px/1.45 var(--font-display,serif)}#arc .largo{grid-column:1/-1}
+#arc .paper img:not(.foto){max-width:100%}#arc .paper a{color:#8a1238}
+#arc .timbro{position:absolute;right:14px;bottom:18px;z-index:1;transform:rotate(-8deg);border:2px solid #a3203f;color:#a3203f;border-radius:6px;padding:4px 10px;background:none;font-weight:700;text-transform:uppercase;letter-spacing:.1em}
+#arc [role=status]{color:#f4d3dc!important}
+#arc .nav{display:flex;justify-content:space-between;align-items:center}
+</style>
+<script>
+(()=>{
+const db=()=>new Promise((ok,no)=>{const r=indexedDB.open('dr_archivio',1);r.onupgradeneeded=()=>r.result.createObjectStore('c',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=no});
+const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('c',mode),q=fn(t.objectStore('c'));t.oncomplete=()=>ok(q&&q.result);t.onerror=t.onabort=no})};
+const h=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const STATI=['In valutazione','Colloquio','Assunto','Respinta'];
+/* accetta: file completo, riepilogo webhook, elenchi, JSON immerso in altro testo */
+function normalizza(x){
+ if(Array.isArray(x))return x.flatMap(normalizza);
+ if(!x||typeof x!=='object')return[];
+ if(x.dati)return normalizza({quando:x.quando,...x.dati});
+ const voci=Array.isArray(x.voci)?x.voci:[];
+ let sez=Array.isArray(x.sezioni)?x.sezioni.map(s=>({titolo:s.titolo,r:(s.risposte||[]).map(r=>[r.domanda,r.risposta])})):voci.length?[{titolo:'Risposte',r:voci}]:[];
+ if(!sez.length)return[];
+ sez.forEach(s=>s.r=s.r.map(([k,v])=>{const f=voci.find(y=>y[0]===k&&y[1]&&y[1].data);return[k,f?f[1]:v]}));
+ const tutte=sez.flatMap(s=>s.r),trova=re=>String(tutte.find(([k])=>re.test(k))?.[1]||'');
+ const nome=trova(/nome e cognome/i)||trova(/nome d|nickname|nome/i)||'Senza nome';
+ const quando=x.quando||'';
+ return[{id:quando+'|'+nome+'|'+JSON.stringify(tutte.map(t=>t[1]?.nome||t[1])).length,nome,ruolo:trova(/ruolo/i),quando,sez,stato:0,arrivo:Date.now()}]}
+function leggiTesto(t){t=t.replace(/^\uFEFF/,'').trim();try{return JSON.parse(t)}catch(e){return JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}}
+let lista=[],ci=0,pag=0,el;
+async function carica(){lista=(await tx('readonly',s=>s.getAll())).sort((a,b)=>b.arrivo-a.arrivo)}
+async function migra(){let vecchie=[];try{vecchie=JSON.parse(localStorage.getItem('dr_risposte'))||[]}catch(e){}
+ const n=normalizza(vecchie);if(n.length)await tx('readwrite',s=>{n.forEach(c=>s.put(c))});try{localStorage.removeItem('dr_risposte')}catch(e){}}
+function valore(v){
+ if(v&&typeof v==='object'){const n=h(v.nome||v.file||'allegato'),d=v.data||'';
+  if(/^data:image\/(png|jpe?g|webp|gif)/.test(d))return `<img src="${h(d)}" alt="${n}">`;
+  if(/^data:text\/plain[^,]*;base64,/.test(d)){try{return `<p>${h(new TextDecoder().decode(Uint8Array.from(atob(d.split(',')[1]),c=>c.charCodeAt(0))))}</p>`}catch(e){}}
+  return /^data:/.test(d)?`<p><a href="${h(d)}" download="${n}">📎 ${n}</a></p>`:`<p>📎 ${n} (file non incluso nel JSON)</p>`}
+ return `<p>${h(v)||'—'}</p>`}
+let aperta=false;
+const GRAFFA='<svg class="clip" viewBox="0 0 18 54"><path d="M14 18v26a6 6 0 0 1-12 0V8a5 5 0 0 1 10 0v34a2.5 2.5 0 0 1-5 0V16"/></svg>';
+const MORSA='<svg class="morsa" viewBox="0 0 52 30"><path d="M34 8L8 3C0 3 0 15 8 14l24 2-24 0c-8 0-8 13 0 12l26-5" fill="none" stroke="#c9c9cf" stroke-width="2"/><path d="M33 2h17v26H33z" fill="#2c2628"/><path d="M36 3v24" stroke="#fff5" stroke-width="3"/></svg>';
+const numero=c=>'DR-'+String([...c.id].reduce((a,x)=>(a*31+x.charCodeAt(0))>>>0,7)%1000000).padStart(6,'0');
+function curriculum(c){
+ const tutte=c.sez.flatMap(s=>s.r),foto=tutte.find(([,v])=>/^data:image\/(png|jpe?g|webp|gif)/.test(v?.data||''));
+ const iniziali=c.nome.split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
+ return `<div class="busta"><article class="paper"><div class="testa">${foto?`<img class="foto" src="${h(foto[1].data)}" alt="Foto allegata">`:`<div class="foto">${h(iniziali)}</div>`}<div><small>Curriculum · ${numero(c)}</small><b>${h(c.nome)}</b><small>${h(c.ruolo||'Ruolo non indicato')}<br>Ricevuto ${h(c.quando||'—')}</small></div></div>
+ ${c.sez.map(s=>`<h3>${h(s.titolo)}</h3><div class="dati">${s.r.map(([k,v])=>`<div class="campo${typeof v==='object'||String(v??'').length>26||String(k).length>40?' largo':''}"><small>${h(k)}</small>${valore(v)}</div>`).join('')}</div>`).join('')}
+ <button class="timbro" data-stato>${STATI[c.stato]||STATI[0]}</button></article></div>`}
+function disegna(msg,verso){
+ const c=lista[ci];
+ el.innerHTML=`<div class="top"><h2>${aperta?'Fascicolo':'Archivio candidature'}</h2><button ${aperta?'data-back>‹ Cartelline':'data-x>Chiudi'}</button></div>`+(aperta&&c?
+ `${curriculum(c)}<div class="nav"><button data-p="-1">‹ Precedente</button><span>${ci+1} di ${lista.length}</span><button data-p="1">Successivo ›</button></div><div class="nav"><span></span><button data-del>Elimina candidatura</button></div>`:
+ `<div class="top"><label class="imp">＋ Importa JSON<input type="file" accept=".json,.txt,application/json,text/plain" multiple hidden></label><small role="status">${h(msg||lista.length+' in archivio')}</small></div>
+ ${lista.length?`<div class="shelf">${lista.map((x,i)=>`<button class="dossier" data-c="${i}" aria-label="Apri il fascicolo di ${h(x.nome)}"><span class="cover"><small>✦ Doll Roulette</small><b>${h(x.nome)}</b><small>${h(x.ruolo||'Candidatura')}</small><span class="targa">Fascicolo ${numero(x)}<br>${h(x.quando.split(',')[0])} · ${STATI[x.stato]||STATI[0]}</span><small class="piede">La Direzione · Personal file</small></span>${GRAFFA}${MORSA}</button>`).join('')}</div>`:'<p>L’archivio è vuoto: importa i file ricevuti.</p>'}`);
+ el.scrollTop=0;
+ if(verso&&!matchMedia('(prefers-reduced-motion:reduce)').matches)el.querySelector('.busta,.shelf')?.animate([{transform:`perspective(1400px) rotateY(${verso>0?30:-60}deg)`,opacity:.2},{transform:'perspective(1400px) rotateY(0deg)',opacity:1}],{duration:450,easing:'ease-out'})}
+function sfoglia(d){const i=ci+d;if(i<0||i>=lista.length)return;ci=i;disegna('',d)}
+window.archivioCandidature=async()=>{
+ if(!window.chi||!window.chi())return;el?.remove();el=document.createElement('div');el.id='arc';el.className='atl-no';document.body.appendChild(el);
+ try{await migra();await carica()}catch(e){el.remove();alert('Questo browser non permette di salvare l’archivio (navigazione privata?).');return}
+ ci=0;aperta=false;disegna();let x0=null,y0=0;
+ el.addEventListener('touchstart',e=>{x0=e.target.closest('.busta')?e.touches[0].clientX:null;y0=e.touches[0].clientY},{passive:true});
+ el.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(e.changedTouches[0].clientY-y0)*1.5)sfoglia(dx<0?1:-1)});
+ el.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset,c=lista[ci];
+  if('x'in d)el.remove();else if('back'in d){aperta=false;disegna('',-1)}else if(d.c){ci=+d.c;aperta=true;disegna('',1)}else if(d.p)sfoglia(+d.p);
+  else if('stato'in d){c.stato=(c.stato+1)%STATI.length;await tx('readwrite',s=>s.put(c));disegna()}
+  else if('del'in d&&confirm('Eliminare la candidatura di '+c.nome+'?')){await tx('readwrite',s=>s.delete(c.id));await carica();ci=0;aperta=false;disegna()}});
+ el.addEventListener('change',async e=>{if(e.target.type!=='file')return;let ok=0,no=[];
+  for(const f of e.target.files){try{const n=normalizza(leggiTesto(await f.text()));if(!n.length)throw 0;await tx('readwrite',s=>{n.forEach(c=>s.put(c))});ok+=n.length}catch(x){no.push(f.name)}}
+  await carica();ci=0;disegna(`${ok} importate`+(no.length?` · non leggibili: ${no.join(', ')}`:''),1)})};
 })();
 </script>
 </body>
