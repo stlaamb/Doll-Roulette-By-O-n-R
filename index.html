@@ -2279,7 +2279,7 @@ html[data-theme="light"] #drChiuso .vetrofania{background:rgb(255 255 255/calc(v
     <div class="balance" id="balanceBox"><span>Chips</span><b id="balanceVal">0</b></div>
     <div class="meter" id="usdBox" title="Conto in USD · sale e scende con giocate, acquisti e conversioni"><span>USD</span><span class="sign" id="usdSign"></span><div class="reels" id="usdReels" aria-live="polite" aria-label="Saldo USD"></div></div>
     <button class="icon-btn" id="themeQuick" type="button" title="Tema">◐</button>
-    <button class="icon-btn" id="adminBtn" type="button" title="Admin">⚙</button>
+    <button class="icon-btn" id="adminBtn" type="button" title="Admin" aria-label="Admin"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M19.3 10.0L21.9 10.4L21.9 13.6L19.3 14.0L18.6 15.8L20.1 17.9L17.9 20.1L15.8 18.6L14.0 19.3L13.6 21.9L10.4 21.9L10.0 19.3L8.2 18.6L6.1 20.1L3.9 17.9L5.4 15.8L4.7 14.0L2.1 13.6L2.1 10.4L4.7 10.0L5.4 8.2L3.9 6.1L6.1 3.9L8.2 5.4L10.0 4.7L10.4 2.1L13.6 2.1L14.0 4.7L15.8 5.4L17.9 3.9L20.1 6.1L18.6 8.2Z"/><circle cx="12" cy="12" r="3.2"/></svg></button>
   </header>
   <main>
     <div id="lobby">
@@ -5789,6 +5789,10 @@ function normalizza(x){
  if(Array.isArray(x))return x.flatMap(normalizza);
  if(!x||typeof x!=='object')return[];
  if(x.dati)return normalizza({quando:x.quando,...x.dati});
+ if(x.application||x.applicant){const a=x.application||x,
+   L={applicant:'Dati anagrafici',position:'Il ruolo',experience:'Esperienza',background:'Storia',full_name:'Nome e Cognome',stage_name:'Nome d’arte',date_of_birth:'Data di nascita',place_of_birth:'Luogo di nascita',current_residence:'Luogo di residenza',instagram_handle:'Nickname (@InstagramUser)',is_adult:'Maggiorenne',role_applied:'Ruolo richiesto',availability:'Disponibilità',preferred_shifts:'Turni preferiti',summary:'Esperienze precedenti',lore_summary:'La sua storia (lore)',full_lore:'Lore completa'},
+   nome=k=>L[k]||k.replace(/_/g,' '),testo=v=>v===true?'Sì':v===false?'No':v==null?'':Array.isArray(v)?v.join(', '):v&&typeof v==='object'&&!v.data?Object.values(v).join(', '):v;
+  return normalizza({quando:a.submitted_at||'',sezioni:Object.entries(a).filter(([,v])=>v&&typeof v==='object').map(([k,v])=>({titolo:nome(k),risposte:Object.entries(v).map(([q,r])=>({domanda:nome(q),risposta:testo(r)}))}))})}
  const voci=Array.isArray(x.voci)?x.voci:[];
  let sez=Array.isArray(x.sezioni)?x.sezioni.map(s=>({titolo:s.titolo,r:(s.risposte||[]).map(r=>[r.domanda,r.risposta])})):voci.length?[{titolo:'Risposte',r:voci}]:[];
  if(!sez.length)return[];
